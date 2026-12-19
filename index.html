@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>LIONS WAY HOLDING — Kurumsal Portföy & Bilanço İstihbaratı</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -1796,6 +1799,14 @@
       loadState();
       renderPortfolioView();
     };
+
+    // Lionsway Holding PWA: uygulama kabuğunu güvenli şekilde önbelleğe alır.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+          .catch(function (error) { console.warn('PWA servis çalışanı kaydedilemedi:', error); });
+      });
+    }
   </script>
 </body>
 </html>
