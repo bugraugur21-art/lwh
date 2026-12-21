@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lions Way" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>LIONS WAY HOLDING — Kurumsal Portföy & Bilanço İstihbaratı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #070b14;
+      --bg-panel: rgba(15, 23, 42, 0.82);
+      --border-gold: rgba(251, 191, 36, 0.28);
+      --text-gold: #fbbf24;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, #070b14 58%, #04060c 100%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .font-serif-title { font-family: 'Cinzel', Georgia, serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .glass-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    .gold-border { border-color: var(--border-gold); }
+
+    /* Cover */
+    #coverOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      padding-top: calc(1.5rem + var(--safe-top));
+      background: radial-gradient(circle at center, #162038 0%, #070b14 70%, #03050a 100%);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #coverOverlay.hidden-cover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .led-seal {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.95) 68%);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.32), inset 0 0 22px rgba(251, 191, 36, 0.16);
+      animation: sealPulse 2.8s ease-in-out infinite;
+    }
+    .led-seal::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      padding: 3px;
+      background: conic-gradient(from 0deg, #fbbf24, #38bdf8, #a855f7, #fbbf24);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: spinRing 7s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Inputs & buttons touch friendly */
+    input, select, textarea, button {
+      font-size: 16px; /* iOS zoom prevent */
+    }
+    @media (min-width: 640px) {
+      input, select, textarea, button { font-size: inherit; }
+    }
+
+    .touch-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    /* Mobile position cards */
+    .pos-card { display: none; }
+    .pos-table-wrap { display: block; }
+
+    @media (max-width: 1023px) {
+      .pos-table-wrap { display: none; }
+      .pos-card { display: block; }
+    }
+
+    /* Sticky mobile action bar */
+    .mobile-action-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    @media (max-width: 767px) {
+      .mobile-action-bar { display: flex; }
+      main { padding-bottom: 80px !important; }
+    }
+
+    /* Chart container */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+    @media (min-width: 640px) {
+      .chart-wrap { height: 260px; }
+    }
+
+    /* Better focus */
+    input:focus, select:focus, textarea:focus, button:focus-visible {
+      outline: 2px solid rgba(251, 191, 36, 0.55);
+      outline-offset: 1px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .led-seal, .led-seal::before { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    /* Number input spin hide on mobile */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* ==================== PDF / YAZDIRMA STİLLERİ ==================== */
+    #printReportArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #coverOverlay,
+      #toastBanner,
+      header,
+      main,
+      .mobile-action-bar {
+        display: none !important;
+      }
+
+      #printReportArea {
+        display: block !important;
+        width: 100%;
+        color: #0f172a;
+        font-family: 'Inter', Arial, sans-serif;
+      }
+
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 7px;
+      }
+      .print-table th {
+        background-color: #0f172a !important;
+        color: #fbbf24 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 9px;
+      }
+      .print-table tbody tr:nth-child(even) {
+        background-color: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-badge-pos { color: #047857 !important; font-weight: 700; }
+      .print-badge-neg { color: #be123c !important; font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <!-- AÇILIŞ KAPAĞI -->
+  <div id="coverOverlay">
+    <div class="max-w-lg w-full text-center space-y-6">
+      <div class="flex justify-center">
+        <div class="led-seal">
+          <div class="text-center">
+            <div class="font-serif-title text-3xl font-extrabold tracking-widest text-amber-300">LWH</div>
+            <div class="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-300 mt-1">HOLDING</div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-mono uppercase tracking-[0.3em] text-amber-400/90">Özel Sermaye &amp; Bilanço İstihbaratı</p>
+        <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-white tracking-wide">LIONS WAY HOLDING</h1>
+        <p class="text-sm text-slate-300 max-w-md mx-auto leading-relaxed px-2">
+          Banka bazlı maliyet takibi, solo çeyreklik bilanço ayrıştırma, cümlelere dökülmüş uzman analizi ve temettü kayıt sistemi.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="enterHoldingSystem()"
+          class="touch-btn px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition active:scale-[0.98]">
+          <i class="fa-solid fa-door-open mr-2"></i>Sisteme Giriş Yap
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBanner" class="fixed bottom-20 sm:bottom-5 right-3 left-3 sm:left-auto sm:right-5 z-50 hidden max-w-md mx-auto sm:mx-0 rounded-xl border px-4 py-3 text-xs sm:text-sm shadow-2xl transition-all"></div>
+
+  <!-- PDF / YAZDIRILABİLİR ENVANTER RAPORU ALANI -->
+  <div id="printReportArea"></div>
+
+  <!-- ÜST NAV -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md" style="padding-top: var(--safe-top);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="openCoverOverlay()" title="Kapak ekranı"
+          class="touch-btn w-10 h-10 shrink-0 rounded-xl bg-amber-400/10 border border-amber-400/40 flex items-center justify-center text-amber-300 font-serif-title font-bold text-sm hover:bg-amber-400/20 transition">
+          LWH
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-serif-title font-bold text-sm sm:text-lg tracking-wider text-amber-300 truncate">LIONS WAY HOLDING</span>
+            <span id="viewBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">ANA PORTFÖY</span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">TEB &amp; İş Bankası • Solo Çeyrek • Temettü Defteri</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnBackToPortfolio" onclick="showPortfolioView()"
+          class="hidden touch-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition">
+          <i class="fa-solid fa-arrow-left mr-1.5 text-amber-400"></i><span class="hidden xs:inline">Ana Portföy</span>
+        </button>
+        <!-- YENİ: PDF YAZDIR BUTONU -->
+        <button type="button" onclick="printInventoryPDF()"
+          class="touch-btn px-2.5 sm:px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-semibold border border-amber-400/40 transition" title="Hisse Envanterini PDF Olarak Yazdır">
+          <i class="fa-solid fa-file-pdf text-amber-400"></i><span class="hidden sm:inline ml-1.5">PDF Yazdır</span>
+        </button>
+        <button type="button" onclick="exportPortfolioJSON()"
+          class="touch-btn px-2.5 sm:px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition" title="JSON Yedek">
+          <i class="fa-solid fa-download text-sky-400"></i><span class="hidden sm:inline ml-1.5">JSON</span>
+        </button>
+        <label class="touch-btn px-2.5 sm:px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer" title="JSON Yükle">
+          <i class="fa-solid fa-upload text-emerald-400"></i><span class="hidden sm:inline ml-1.5">Yükle</span>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" onchange="importPortfolioJSON(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="resetDemoPortfolio()"
+          class="touch-btn px-2.5 sm:px-3 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-200 text-xs font-medium border border-rose-500/30 transition" title="Varsayılan">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
+
+    <!-- ==================== 1. ANA PORTFÖY ==================== -->
+    <section id="portfolioView" class="space-y-5 sm:space-y-6">
+
+      <!-- Özet Kartlar -->
+      <div id="portfolioSummaryCards" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4"></div>
+
+      <!-- Grafik + Yeni Hisse -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div class="glass-card rounded-2xl p-3.5 sm:p-5 lg:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-amber-400"></i>Portföy Dağılımı
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-400">Piyasa değeri bazlı dağılım (temettü dahil getiri)</p>
+            </div>
+            <span id="totalLotsBadge" class="text-[10px] sm:text-xs font-mono px-2 py-1 rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/30"></span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="portfolioOverviewChart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-emerald-400"></i>Yeni Hisse Ekle
+          </h2>
+          <p class="text-[11px] sm:text-xs text-slate-400">TEB ve İş Bankası lot/maliyetlerini ayrı girin.</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Sembol</label>
+              <input id="newSymbol" type="text" placeholder="THYAO" autocomplete="off"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono uppercase focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Sektör</label>
+              <input id="newSector" type="text" placeholder="Havacılık"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">TEB Lot</label>
+              <input id="newTebLots" type="number" min="0" step="1" value="0" inputmode="numeric"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">TEB Maliyet</label>
+              <input id="newTebCost" type="number" min="0" step="0.01" value="0" inputmode="decimal"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">İş Lot</label>
+              <input id="newIsLots" type="number" min="0" step="1" value="0" inputmode="numeric"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">İş Maliyet</label>
+              <input id="newIsCost" type="number" min="0" step="0.01" value="0" inputmode="decimal"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-400 mb-1">Güncel Fiyat (TL)</label>
+              <input id="newCurrentPrice" type="number" min="0" step="0.01" value="0" inputmode="decimal"
+                class="w-full rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+          <button type="button" onclick="addNewPosition()"
+            class="touch-btn w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition active:scale-[0.98]">
+            <i class="fa-solid fa-check mr-1.5"></i>Hisseyi Portföye Ekle
+          </button>
+        </div>
+      </div>
+
+      <!-- Bileşik Getiri Projeksiyonu -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3 gold-border border">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-chart-line"></i>Bileşik Getiri Projeksiyonu
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">Nominal + enflasyon arındırılmış (reel) senaryo — Buffett tarzı uzun vadeli bakış</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Yıllık Ek Katkı (TL)</label>
+            <input id="projAnnualAdd" type="number" min="0" step="1000" value="120000" inputmode="numeric"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Beklenen Yıllık Getiri %</label>
+            <input id="projAnnualReturn" type="number" min="0" max="80" step="0.5" value="25" inputmode="decimal"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Yıllık Enflasyon %</label>
+            <input id="projInflation" type="number" min="0" max="100" step="0.5" value="25" inputmode="decimal"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Süre (Yıl)</label>
+            <select id="projYears" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2.5 text-amber-300 font-mono focus:outline-none focus:border-amber-400">
+              <option value="5">5 Yıl</option>
+              <option value="10" selected>10 Yıl</option>
+              <option value="15">15 Yıl</option>
+              <option value="20">20 Yıl</option>
+              <option value="25">25 Yıl</option>
+            </select>
+          </div>
+          <div class="flex items-end col-span-2 sm:col-span-1">
+            <button type="button" onclick="runProjection()"
+              class="touch-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+              <i class="fa-solid fa-calculator mr-1.5"></i>Hesapla
+            </button>
+          </div>
+        </div>
+        <div id="projectionResult" class="space-y-3 text-xs hidden"></div>
+      </div>
+
+      <!-- Hisse Pozisyonları -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-amber-400"></i>Hisse Pozisyonları
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">TEB &amp; İş Bankası maliyetleri ayrı • Ağırlıklı ortalama otomatik</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="printInventoryPDF()"
+              class="touch-btn px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-amber-400/35 transition active:scale-[0.98]">
+              <i class="fa-solid fa-print mr-1.5"></i>Envanter PDF
+            </button>
+            <button type="button" onclick="saveAllManualPositions()"
+              class="touch-btn px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition active:scale-[0.98]">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Tümünü Kaydet
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="pos-table-wrap overflow-x-auto -mx-1">
+          <table class="w-full text-left border-collapse text-xs min-w-[720px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono uppercase text-[10px]">
+                <th class="py-2.5 px-2 sticky left-0 bg-slate-950/80">Hisse</th>
+                <th class="py-2.5 px-2">TEB Lot</th>
+                <th class="py-2.5 px-2">TEB Mal.</th>
+                <th class="py-2.5 px-2">İş Lot</th>
+                <th class="py-2.5 px-2">İş Mal.</th>
+                <th class="py-2.5 px-2">Ağır. Ort.</th>
+                <th class="py-2.5 px-2">Güncel</th>
+                <th class="py-2.5 px-2">Piyasa</th>
+                <th class="py-2.5 px-2">K/Z+Tem.</th>
+                <th class="py-2.5 px-2 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="positionsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="positionsCards" class="pos-card space-y-3"></div>
+      </div>
+
+      <!-- ALTIN.S1 -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 gold-border border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="goldEmblemContainer"></div>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-amber-300">ALTIN.S1 Darphane Altın Sertifikası</h2>
+              <p class="text-[11px] sm:text-xs text-slate-400">Gram/sertifika bazlı lot, maliyet ve güncel fiyat</p>
+            </div>
+          </div>
+          <button type="button" onclick="saveGoldPosition()"
+            class="touch-btn px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+            <i class="fa-solid fa-coins mr-1.5"></i>Kaydet
+          </button>
+        </div>
+        <div id="goldSummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HİSSE DETAY ==================== -->
+    <section id="stockDetailView" class="hidden space-y-5 sm:space-y-6">
+      <div id="stockIdentityBanner" class="glass-card rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"></div>
+
+      <div id="stockDetailMetrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+      <!-- İş Yatırım Akıllı Yapıştır -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i>İş Yatırım Bilanço Akıllı Yapıştır
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">Tabloyu yapıştır → solo çeyreklere dönüştür ve analiz et</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-[11px] text-slate-400">Yıl:</label>
+            <select id="analysisYearSelect" onchange="changeAnalysisYear(this.value)"
+              class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs font-mono text-amber-300">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <button type="button" onclick="runSelfTests()"
+              class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-mono border border-sky-500/30 transition">
+              <i class="fa-solid fa-vial-circle-check mr-1"></i>Test
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/70 p-2.5 sm:p-3 rounded-xl border border-slate-800 text-xs">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">1. Sütun</label>
+            <input id="colPeriod1" type="text" value="2026/9" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-amber-300 font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">2. Sütun</label>
+            <input id="colPeriod2" type="text" value="2026/6" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-amber-300 font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">3. Sütun</label>
+            <input id="colPeriod3" type="text" value="2026/3" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-amber-300 font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 font-mono mb-1">4. Sütun</label>
+            <input id="colPeriod4" type="text" value="2025/12" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-amber-300 font-mono" />
+          </div>
+        </div>
+
+        <textarea id="isYatirimPasteArea" rows="4"
+          placeholder="İş Yatırım Bilanço / Gelir Tablosu satırlarını buraya yapıştırın..."
+          class="w-full rounded-xl bg-slate-900/90 border border-slate-700 p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"></textarea>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="parseAndSaveSmartPaste()"
+            class="touch-btn px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Ayrıştır &amp; Kaydet
+          </button>
+          <button type="button" onclick="clearSmartPasteArea()"
+            class="touch-btn px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+            Temizle
+          </button>
+          <span id="testResultBadge" class="text-[10px] sm:text-xs font-mono text-slate-400 ml-auto"></span>
+        </div>
+
+        <div id="financialAnalysisBox" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 sm:p-4 space-y-3 text-xs sm:text-sm leading-relaxed"></div>
+        <div id="quarterlyComparisonBox" class="overflow-x-auto -mx-1"></div>
+      </div>
+
+      <!-- Aylık Alım + Temettü -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div class="glass-card rounded-2xl p-3.5 sm:p-5 lg:col-span-2 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-emerald-400"></i>Aylık Lot Alım Defteri
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-400">Her ay TEB ve İş Bankası lot alımlarını kaydedin</p>
+            </div>
+            <div class="flex items-center gap-1" id="purchaseYearTabs">
+              <button type="button" data-pyear="2026" onclick="selectPurchaseYear(2026)" class="pyear-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border">2026</button>
+              <button type="button" data-pyear="2027" onclick="selectPurchaseYear(2027)" class="pyear-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border">2027</button>
+              <button type="button" data-pyear="2028" onclick="selectPurchaseYear(2028)" class="pyear-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border">2028</button>
+            </div>
+          </div>
+
+          <div id="monthlyPurchasesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="yearPurchaseSummary" class="text-[11px] sm:text-xs font-mono text-slate-400"></div>
+            <button type="button" onclick="saveMonthlyPurchasesForActiveYear()"
+              class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              <i class="fa-solid fa-save mr-1.5"></i>Aylık Alımları Kaydet
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar text-amber-400"></i>Temettü Defteri
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">Ödeme tarihi ve net TL tutarı</p>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Ödeme Tarihi</label>
+              <input id="dividendDateInput" type="date"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Net Temettü (TL)</label>
+              <input id="dividendAmountInput" type="number" min="0" step="0.01" placeholder="1450.00" inputmode="decimal"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+            </div>
+            <button type="button" onclick="addDividendRecord()"
+              class="touch-btn w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+              <i class="fa-solid fa-plus mr-1.5"></i>Temettü Kaydı Ekle
+            </button>
+          </div>
+          <div id="dividendListBox" class="max-h-56 overflow-y-auto space-y-2 border-t border-slate-800 pt-3 text-xs"></div>
+        </div>
+      </div>
+
+      <div id="financialGlossaryBox" class="glass-card rounded-2xl p-3.5 sm:p-6 space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Mobile sticky actions (portfolio) -->
+  <div id="mobilePortfolioBar" class="mobile-action-bar gap-2 justify-between">
+    <button type="button" onclick="saveAllManualPositions()"
+      class="flex-1 touch-btn py-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">
+      <i class="fa-solid fa-floppy-disk mr-1.5"></i>Kaydet
+    </button>
+    <button type="button" onclick="printInventoryPDF()"
+      class="flex-1 touch-btn py-3 rounded-xl bg-slate-800 text-amber-300 border border-amber-400/40 font-bold text-xs">
+      <i class="fa-solid fa-file-pdf mr-1.5"></i>PDF Yazdır
+    </button>
+    <button type="button" onclick="document.getElementById('newSymbol').scrollIntoView({behavior:'smooth',block:'center'})"
+      class="flex-1 touch-btn py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">
+      <i class="fa-solid fa-plus mr-1.5"></i>Ekle
+    </button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lions_way_holding_v5_state';
+    const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+    let activeStockSymbol = null;
+    let activeAnalysisYear = '2026';
+    let activePurchaseYear = 2026;
+    let appState = null;
+    let lastGrandMarket = 0;
+
+    function escapeHTML(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      const palette = {
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
+        info: 'bg-slate-900/95 border-amber-400/50 text-amber-100'
+      };
+      el.className = 'fixed bottom-20 sm:bottom-5 right-3 left-3 sm:left-auto sm:right-5 z-50 max-w-md mx-auto sm:mx-0 rounded-xl border px-4 py-3 text-xs sm:text-sm shadow-2xl transition-all ' + (palette[type] || palette.info);
+      el.innerHTML = escapeHTML(message);
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(function () { el.classList.add('hidden'); }, 3400);
+    }
+
+    function formatTRY(value) {
+      if (value === null || value === undefined || isNaN(Number(value))) return '—';
+      return new Intl.NumberFormat('tr-TR', {
+        style: 'currency', currency: 'TRY',
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      }).format(Number(value));
+    }
+
+    function formatLot(value) {
+      if (value === null || value === undefined || isNaN(Number(value))) return '0';
+      return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Number(value));
+    }
+
+    function formatCompact(value) {
+      if (value === null || value === undefined || isNaN(Number(value))) return '—';
+      const n = Number(value);
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M ₺';
+      if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + 'K ₺';
+      return formatTRY(n);
+    }
+
+    function createDefaultState() {
+      const makeMonths = function (preset) {
+        const obj = {};
+        for (let m = 1; m <= 12; m++) {
+          const p = (preset && preset[m]) ? preset[m] : { tebLots: 0, isLots: 0 };
+          obj[m] = { tebLots: Number(p.tebLots) || 0, isLots: Number(p.isLots) || 0 };
+        }
+        return obj;
+      };
+
+      const basePositions = [
+        {
+          symbol: 'TUPRS', name: 'Tüpraş Türkiye Petrol Rafinerileri', sector: 'Rafineri & Enerji',
+          tebLots: 710, tebAvgCost: 178.56, isLots: 708, isAvgCost: 158.92, currentPrice: 324.50,
+          purchases2026: { 1:{isLots:2,tebLots:7},2:{isLots:1,tebLots:10},3:{isLots:35,tebLots:20},4:{isLots:10,tebLots:0},5:{isLots:15,tebLots:5},6:{isLots:55,tebLots:15},8:{isLots:0,tebLots:18},9:{isLots:0,tebLots:15},10:{isLots:20,tebLots:21},11:{isLots:10,tebLots:11},12:{isLots:0,tebLots:13} },
+          dividends: [{ id:'div_tuprs_2026_1', date:'2026-03-18', amount:10048.68 }, { id:'div_tuprs_2026_2', date:'2026-09-30', amount:7666.74 }]
+        },
+        {
+          symbol: 'TTRAK', name: 'Türk Traktör ve Ziraat Makineleri', sector: 'Otomotiv & Tarım',
+          tebLots: 62, tebAvgCost: 438.75, isLots: 261, isAvgCost: 570.20, currentPrice: 326.00,
+          purchases2026: { 1:{isLots:3,tebLots:9},2:{isLots:5,tebLots:0},3:{isLots:3,tebLots:8},4:{isLots:5,tebLots:5},5:{isLots:2,tebLots:0},6:{isLots:3,tebLots:7},7:{isLots:7,tebLots:0},8:{isLots:6,tebLots:5},9:{isLots:5,tebLots:3},10:{isLots:0,tebLots:12},11:{isLots:5,tebLots:5},12:{isLots:0,tebLots:5} },
+          dividends: []
+        },
+        {
+          symbol: 'MAVI', name: 'Mavi Giyim Sanayi ve Ticaret', sector: 'Perakende & Giyim',
+          tebLots: 800, tebAvgCost: 39.68, isLots: 2572, isAvgCost: 38.18, currentPrice: 33.86,
+          purchases2026: { 1:{isLots:2,tebLots:40},2:{isLots:30,tebLots:0},3:{isLots:27,tebLots:110},4:{isLots:56,tebLots:0},5:{isLots:125,tebLots:33},6:{isLots:67,tebLots:165},7:{isLots:73,tebLots:0},8:{isLots:43,tebLots:50},9:{isLots:11,tebLots:110},10:{isLots:0,tebLots:126},11:{isLots:57,tebLots:50},12:{isLots:2,tebLots:50} },
+          dividends: [{ id:'div_mavi_2026_1', date:'2026-05-06', amount:3256.06 }]
+        },
+        {
+          symbol: 'THYAO', name: 'Türk Hava Yolları', sector: 'Havacılık',
+          tebLots: 25, tebAvgCost: 283.70, isLots: 170, isAvgCost: 287.66, currentPrice: 324.50,
+          purchases2026: { 1:{isLots:6,tebLots:0},2:{isLots:5,tebLots:0},3:{isLots:5,tebLots:0},4:{isLots:8,tebLots:0},5:{isLots:5,tebLots:0},6:{isLots:5,tebLots:5},8:{isLots:0,tebLots:5},9:{isLots:0,tebLots:10},10:{isLots:0,tebLots:5} },
+          dividends: []
+        },
+        {
+          symbol: 'CCOLA', name: 'Coca-Cola İçecek', sector: 'İçecek & Tüketim',
+          tebLots: 0, tebAvgCost: 0, isLots: 600, isAvgCost: 57.23, currentPrice: 78.90,
+          purchases2026: { 4:{isLots:13,tebLots:0},5:{isLots:13,tebLots:0},6:{isLots:22,tebLots:0},7:{isLots:37,tebLots:0} },
+          dividends: [{ id:'div_ccola_2026_1', date:'2026-05-12', amount:641.78 }]
+        },
+        {
+          symbol: 'FROTO', name: 'Ford Otomotiv Sanayi', sector: 'Otomotiv Sanayi',
+          tebLots: 0, tebAvgCost: 0, isLots: 579, isAvgCost: 78.75, currentPrice: 70.10,
+          purchases2026: { 7:{isLots:329,tebLots:0},8:{isLots:8,tebLots:0},9:{isLots:54,tebLots:0},10:{isLots:30,tebLots:0},11:{isLots:96,tebLots:0},12:{isLots:62,tebLots:0} },
+          dividends: [{ id:'div_froto_2026_2', date:'2026-11-30', amount:1286.48 }]
+        }
+      ].map(function (item) {
+        return {
+          symbol: item.symbol, name: item.name, sector: item.sector,
+          tebLots: item.tebLots, tebAvgCost: item.tebAvgCost,
+          isLots: item.isLots, isAvgCost: item.isAvgCost, currentPrice: item.currentPrice,
+          quartersByYear: {},
+          purchasesByYear: { 2026: makeMonths(item.purchases2026), 2027: makeMonths(), 2028: makeMonths() },
+          dividends: item.dividends || []
+        };
+      });
+
+      return {
+        positions: basePositions,
+        gold: { symbol: 'ALTIN.S1', lots: 762, avgCost: 71.56, currentPrice: 67.85 }
+      };
+    }
+
+    function validateAndNormalizeState(raw) {
+      const fallback = createDefaultState();
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.positions)) return fallback;
+
+      const validPositions = raw.positions
+        .filter(function (p) { return p && typeof p === 'object' && typeof p.symbol === 'string' && p.symbol.trim().length > 0; })
+        .map(function (p) {
+          const sym = p.symbol.trim().toUpperCase().slice(0, 14);
+          const purchasesByYear = { 2026: {}, 2027: {}, 2028: {} };
+          [2026, 2027, 2028].forEach(function (yr) {
+            for (let m = 1; m <= 12; m++) {
+              const srcM = (p.purchasesByYear && p.purchasesByYear[yr] && p.purchasesByYear[yr][m]) || {};
+              purchasesByYear[yr][m] = {
+                tebLots: Math.max(0, Number(srcM.tebLots) || 0),
+                isLots: Math.max(0, Number(srcM.isLots) || 0)
+              };
+            }
+          });
+          const dividends = Array.isArray(p.dividends)
+            ? p.dividends.filter(function (d) { return d && typeof d === 'object' && Number(d.amount) > 0; })
+                .map(function (d, idx) {
+                  return { id: String(d.id || ('div_' + sym + '_' + idx)), date: String(d.date || '2026-05-15').slice(0, 10), amount: Math.max(0, Number(d.amount) || 0) };
+                })
+            : [];
+          return {
+            symbol: sym,
+            name: String(p.name || sym).slice(0, 80),
+            sector: String(p.sector || 'Genel').slice(0, 50),
+            tebLots: Math.max(0, Number(p.tebLots) || 0),
+            tebAvgCost: Math.max(0, Number(p.tebAvgCost) || 0),
+            isLots: Math.max(0, Number(p.isLots) || 0),
+            isAvgCost: Math.max(0, Number(p.isAvgCost) || 0),
+            currentPrice: Math.max(0, Number(p.currentPrice) || 0),
+            quartersByYear: (p.quartersByYear && typeof p.quartersByYear === 'object') ? p.quartersByYear : {},
+            purchasesByYear: purchasesByYear,
+            dividends: dividends
+          };
+        });
+
+      const rawGold = (raw.gold && typeof raw.gold === 'object') ? raw.gold : fallback.gold;
+      return {
+        positions: validPositions.length > 0 ? validPositions : fallback.positions,
+        gold: {
+          symbol: 'ALTIN.S1',
+          lots: Math.max(0, Number(rawGold.lots) || 0),
+          avgCost: Math.max(0, Number(rawGold.avgCost) || 0),
+          currentPrice: Math.max(0, Number(rawGold.currentPrice) || 0)
+        }
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); }
+      catch (err) { showToast('Kayıt hatası: ' + err.message, 'error'); }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) { appState = createDefaultState(); saveState(); return; }
+        appState = validateAndNormalizeState(JSON.parse(saved));
+      } catch (err) {
+        appState = createDefaultState();
+        saveState();
+      }
+    }
+
+    function calculateWeightedAvgCost(pos) {
+      const tebLots = Number(pos.tebLots) || 0;
+      const isLots = Number(pos.isLots) || 0;
+      const totalLots = tebLots + isLots;
+      if (totalLots <= 0) return 0;
+      return ((tebLots * (Number(pos.tebAvgCost) || 0)) + (isLots * (Number(pos.isAvgCost) || 0))) / totalLots;
+    }
+
+    function getTotalDividends(pos) {
+      if (!pos || !Array.isArray(pos.dividends)) return 0;
+      return pos.dividends.reduce(function (sum, d) { return sum + (Number(d.amount) || 0); }, 0);
+    }
+
+    function getStockMetrics(pos) {
+      const totalLots = (Number(pos.tebLots) || 0) + (Number(pos.isLots) || 0);
+      const weightedCost = calculateWeightedAvgCost(pos);
+      const totalCost = totalLots * weightedCost;
+      const currentPrice = Number(pos.currentPrice) || 0;
+      const marketValue = totalLots * currentPrice;
+      const pricePnL = marketValue - totalCost;
+      const dividends = getTotalDividends(pos);
+      const totalReturn = pricePnL + dividends;
+      const returnPct = totalCost > 0 ? (totalReturn / totalCost) * 100 : 0;
+      return { totalLots, weightedCost, totalCost, marketValue, pricePnL, dividends, totalReturn, returnPct };
+    }
+
+    function getGrandTotals() {
+      let stockMarketSum = 0, stockCostSum = 0, stockDividendsSum = 0, totalLotsSum = 0;
+      appState.positions.forEach(function (pos) {
+        const m = getStockMetrics(pos);
+        stockMarketSum += m.marketValue;
+        stockCostSum += m.totalCost;
+        stockDividendsSum += m.dividends;
+        totalLotsSum += m.totalLots;
+      });
+      const goldMarket = (Number(appState.gold.lots) || 0) * (Number(appState.gold.currentPrice) || 0);
+      const goldCost = (Number(appState.gold.lots) || 0) * (Number(appState.gold.avgCost) || 0);
+      const grandMarketValue = stockMarketSum + goldMarket;
+      const grandCost = stockCostSum + goldCost;
+      const grandPricePnL = grandMarketValue - grandCost;
+      const grandTotalReturn = grandPricePnL + stockDividendsSum;
+      const grandReturnPct = grandCost > 0 ? (grandTotalReturn / grandCost) * 100 : 0;
+      lastGrandMarket = grandMarketValue;
+      return { stockMarketSum, stockCostSum, stockDividendsSum, totalLotsSum, goldMarket, goldCost, grandMarketValue, grandCost, grandPricePnL, grandTotalReturn, grandReturnPct };
+    }
+
+    /**
+     * Hisse envanterini maliyetleriyle birlikte kurumsal A4 PDF raporu olarak hazırlar
+     * ve tarayıcının yazdırma / PDF kaydetme penceresini açar.
+     */
+    function printInventoryPDF() {
+      try {
+        const reportEl = document.getElementById('printReportArea');
+        if (!reportEl) return;
+
+        const nowStr = new Intl.DateTimeFormat('tr-TR', {
+          dateStyle: 'long',
+          timeStyle: 'short'
+        }).format(new Date());
+
+        const t = getGrandTotals();
+        const g = appState.gold;
+        const gCost = (Number(g.lots) || 0) * (Number(g.avgCost) || 0);
+        const gVal = (Number(g.lots) || 0) * (Number(g.currentPrice) || 0);
+        const gPnL = gVal - gCost;
+
+        const rowsHtml = appState.positions.map(function (pos) {
+          const m = getStockMetrics(pos);
+          const weightPct = t.grandMarketValue > 0 ? (m.marketValue / t.grandMarketValue) * 100 : 0;
+          const retClass = m.totalReturn >= 0 ? 'print-badge-pos' : 'print-badge-neg';
+          const sign = m.totalReturn >= 0 ? '+' : '';
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHTML(pos.symbol) + '</strong><br/><span style="color:#64748b;font-size:8px;">' + escapeHTML(pos.sector) + '</span></td>' +
+              '<td style="text-align:right;">' + formatLot(pos.tebLots) + '</td>' +
+              '<td style="text-align:right;">' + formatTRY(pos.tebAvgCost) + '</td>' +
+              '<td style="text-align:right;">' + formatLot(pos.isLots) + '</td>' +
+              '<td style="text-align:right;">' + formatTRY(pos.isAvgCost) + '</td>' +
+              '<td style="text-align:right;font-weight:700;">' + formatLot(m.totalLots) + '</td>' +
+              '<td style="text-align:right;font-weight:700;">' + formatTRY(m.weightedCost) + '</td>' +
+              '<td style="text-align:right;">' + formatTRY(m.totalCost) + '</td>' +
+              '<td style="text-align:right;">' + formatTRY(pos.currentPrice) + '</td>' +
+              '<td style="text-align:right;font-weight:700;">' + formatTRY(m.marketValue) + '</td>' +
+              '<td style="text-align:right;">%' + weightPct.toFixed(1) + '</td>' +
+              '<td style="text-align:right;">' + formatTRY(m.dividends) + '</td>' +
+              '<td style="text-align:right;" class="' + retClass + '">' + sign + formatTRY(m.totalReturn) + ' (' + sign + m.returnPct.toFixed(1) + '%)</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        const goldWeightPct = t.grandMarketValue > 0 ? (gVal / t.grandMarketValue) * 100 : 0;
+        const goldRetPct = gCost > 0 ? (gPnL / gCost) * 100 : 0;
+        const goldClass = gPnL >= 0 ? 'print-badge-pos' : 'print-badge-neg';
+        const goldSign = gPnL >= 0 ? '+' : '';
+
+        const grandSign = t.grandTotalReturn >= 0 ? '+' : '';
+        const grandClass = t.grandTotalReturn >= 0 ? 'print-badge-pos' : 'print-badge-neg';
+
+        reportEl.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">' +
+            '<div>' +
+              '<div style="font-family:Cinzel,Georgia,serif;font-size:20px;font-weight:800;letter-spacing:1px;color:#0f172a;">LIONS WAY HOLDING</div>' +
+              '<div style="font-size:11px;color:#475569;margin-top:2px;">Kurumsal Hisse Envanteri &amp; Maliyet Raporu (TEB &amp; İş Bankası + ALTIN.S1)</div>' +
+            '</div>' +
+            '<div style="text-align:right;font-size:10px;color:#334155;">' +
+              '<div><strong>Rapor Tarihi:</strong> ' + escapeHTML(nowStr) + '</div>' +
+              '<div><strong>Toplam Kalem:</strong> ' + (appState.positions.length + 1) + ' Varlık</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;">' +
+            '<div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;background:#f8fafc;">' +
+              '<div style="font-size:8px;color:#64748b;font-weight:700;">TOPLAM DEĞER</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px;">' + formatTRY(t.grandMarketValue) + '</div>' +
+            '</div>' +
+            '<div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;background:#f8fafc;">' +
+              '<div style="font-size:8px;color:#64748b;font-weight:700;">TOPLAM MALİYET</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#334155;margin-top:2px;">' + formatTRY(t.grandCost) + '</div>' +
+            '</div>' +
+            '<div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;background:#f8fafc;">' +
+              '<div style="font-size:8px;color:#64748b;font-weight:700;">FİYAT K/Z</div>' +
+              '<div style="font-size:13px;font-weight:800;margin-top:2px;" class="' + (t.grandPricePnL >= 0 ? 'print-badge-pos' : 'print-badge-neg') + '">' + (t.grandPricePnL >= 0 ? '+' : '') + formatTRY(t.grandPricePnL) + '</div>' +
+            '</div>' +
+            '<div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px;background:#f8fafc;">' +
+              '<div style="font-size:8px;color:#64748b;font-weight:700;">NET TEMETTÜ</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#b45309;margin-top:2px;">' + formatTRY(t.stockDividendsSum) + '</div>' +
+            '</div>' +
+            '<div style="border:1px solid #fbbf24;border-radius:6px;padding:8px;background:#fffbeb;">' +
+              '<div style="font-size:8px;color:#92400e;font-weight:700;">TEMETTÜ DAHİL GETİRİ</div>' +
+              '<div style="font-size:13px;font-weight:800;margin-top:2px;" class="' + grandClass + '">' + grandSign + formatTRY(t.grandTotalReturn) + ' (' + grandSign + t.grandReturnPct.toFixed(1) + '%)</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<table class="print-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th style="text-align:left;">Hisse / Varlık</th>' +
+                '<th style="text-align:right;">TEB Lot</th>' +
+                '<th style="text-align:right;">TEB Mal.</th>' +
+                '<th style="text-align:right;">İş Lot</th>' +
+                '<th style="text-align:right;">İş Mal.</th>' +
+                '<th style="text-align:right;">Top. Lot</th>' +
+                '<th style="text-align:right;">Ağır. Ort.</th>' +
+                '<th style="text-align:right;">Top. Maliyet</th>' +
+                '<th style="text-align:right;">Güncel</th>' +
+                '<th style="text-align:right;">Piyasa Değ.</th>' +
+                '<th style="text-align:right;">Ağırlık</th>' +
+                '<th style="text-align:right;">Temettü</th>' +
+                '<th style="text-align:right;">K/Z + Temettü</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              rowsHtml +
+              '<tr style="background:#fef9c3 !important;">' +
+                '<td><strong>ALTIN.S1</strong><br/><span style="color:#64748b;font-size:8px;">Darphane Altın Sert.</span></td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;font-weight:700;">' + formatLot(g.lots) + '</td>' +
+                '<td style="text-align:right;font-weight:700;">' + formatTRY(g.avgCost) + '</td>' +
+                '<td style="text-align:right;">' + formatTRY(gCost) + '</td>' +
+                '<td style="text-align:right;">' + formatTRY(g.currentPrice) + '</td>' +
+                '<td style="text-align:right;font-weight:700;">' + formatTRY(gVal) + '</td>' +
+                '<td style="text-align:right;">%' + goldWeightPct.toFixed(1) + '</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;" class="' + goldClass + '">' + goldSign + formatTRY(gPnL) + ' (' + goldSign + goldRetPct.toFixed(1) + '%)</td>' +
+              '</tr>' +
+            '</tbody>' +
+            '<tfoot>' +
+              '<tr style="background:#e2e8f0 !important;font-weight:800;">' +
+                '<td colspan="5" style="text-align:left;">GENEL TOPLAM (HİSSE + ALTIN.S1)</td>' +
+                '<td style="text-align:right;">' + formatLot(t.totalLotsSum + (Number(g.lots) || 0)) + '</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;">' + formatTRY(t.grandCost) + '</td>' +
+                '<td style="text-align:right;">—</td>' +
+                '<td style="text-align:right;">' + formatTRY(t.grandMarketValue) + '</td>' +
+                '<td style="text-align:right;">%100,0</td>' +
+                '<td style="text-align:right;">' + formatTRY(t.stockDividendsSum) + '</td>' +
+                '<td style="text-align:right;" class="' + grandClass + '">' + grandSign + formatTRY(t.grandTotalReturn) + '</td>' +
+              '</tr>' +
+            '</tfoot>' +
+          '</table>' +
+
+          '<div style="margin-top:12px;font-size:9px;color:#64748b;display:flex;justify-content:space-between;">' +
+            '<span>Bu rapor tarayıcınızdaki güncel yerel portföy verilerinden otomatik üretilmiştir.</span>' +
+            '<span>Lions Way Holding — Özel Sermaye İstihbaratı</span>' +
+          '</div>';
+
+        // Yazdırma penceresini aç (Kullanıcı "PDF olarak kaydet" seçebilir)
+        window.print();
+      } catch (err) {
+        showToast('PDF oluşturma hatası: ' + err.message, 'error');
+      }
+    }
+
+    function enterHoldingSystem() {
+      const cover = document.getElementById('coverOverlay');
+      if (cover) cover.classList.add('hidden-cover');
+      renderCurrentView();
+    }
+
+    function openCoverOverlay() {
+      const cover = document.getElementById('coverOverlay');
+      if (cover) cover.classList.remove('hidden-cover');
+    }
+
+    function showPortfolioView() {
+      activeStockSymbol = null;
+      document.getElementById('stockDetailView').classList.add('hidden');
+      document.getElementById('portfolioView').classList.remove('hidden');
+      document.getElementById('btnBackToPortfolio').classList.add('hidden');
+      const bar = document.getElementById('mobilePortfolioBar');
+      if (bar) bar.style.display = '';
+      const badge = document.getElementById('viewBadge');
+      if (badge) badge.textContent = 'ANA PORTFÖY';
+      renderPortfolioView();
+    }
+
+    function showStockDetailView(symbol) {
+      activeStockSymbol = symbol;
+      document.getElementById('portfolioView').classList.add('hidden');
+      document.getElementById('stockDetailView').classList.remove('hidden');
+      document.getElementById('btnBackToPortfolio').classList.remove('hidden');
+      const bar = document.getElementById('mobilePortfolioBar');
+      if (bar) bar.style.display = 'none';
+      const badge = document.getElementById('viewBadge');
+      if (badge) badge.textContent = symbol + ' • DETAY';
+      renderStockDetailView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      if (activeStockSymbol) renderStockDetailView();
+      else renderPortfolioView();
+    }
+
+    function getStockEmblemSVG(symbol) {
+      const sym = String(symbol || 'LWH').toUpperCase();
+      const palettes = {
+        TUPRS: { bg: '#1e1b4b', stroke: '#fbbf24', text: '#fde68a' },
+        TTRAK: { bg: '#1c1917', stroke: '#f97316', text: '#fed7aa' },
+        MAVI: { bg: '#082f49', stroke: '#38bdf8', text: '#bae6fd' },
+        THYAO: { bg: '#450a0a', stroke: '#f87171', text: '#fecaca' },
+        CCOLA: { bg: '#450a0a', stroke: '#fb7185', text: '#ffe4e6' },
+        HLGYO: { bg: '#2e1065', stroke: '#c084fc', text: '#e9d5ff' },
+        FROTO: { bg: '#172554', stroke: '#60a5fa', text: '#dbeafe' },
+        'ALTIN.S1': { bg: '#451a03', stroke: '#fbbf24', text: '#fef08a' }
+      };
+      const pal = palettes[sym] || { bg: '#0f172a', stroke: '#fbbf24', text: '#fbbf24' };
+      const label = escapeHTML(sym.slice(0, 6));
+      return (
+        '<svg viewBox="0 0 64 64" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" aria-hidden="true">' +
+          '<rect width="64" height="64" rx="16" fill="' + pal.bg + '" stroke="' + pal.stroke + '" stroke-width="1.8"/>' +
+          '<path d="M32 12l15 8v12c0 9.6-6.2 16.5-15 20-8.8-3.5-15-10.4-15-20V20l15-8z" fill="' + pal.stroke + '" fill-opacity="0.16" stroke="' + pal.stroke + '" stroke-width="1.6"/>' +
+          '<text x="32" y="37" text-anchor="middle" fill="' + pal.text + '" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace">' + label + '</text>' +
+        '</svg>'
+      );
+    }
+
+    function renderPortfolioView() {
+      const t = getGrandTotals();
+
+      const summaryCards = document.getElementById('portfolioSummaryCards');
+      if (summaryCards) {
+        summaryCards.innerHTML =
+          '<div class="glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4">' +
+            '<div class="text-[10px] sm:text-[11px] font-mono text-slate-400">TOPLAM DEĞER</div>' +
+            '<div class="text-base sm:text-xl font-mono font-bold text-white mt-0.5 leading-tight">' + formatTRY(t.grandMarketValue) + '</div>' +
+            '<div class="text-[10px] text-slate-500 mt-0.5">Hisse + Altın</div>' +
+          '</div>' +
+          '<div class="glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4">' +
+            '<div class="text-[10px] sm:text-[11px] font-mono text-slate-400">TOPLAM MALİYET</div>' +
+            '<div class="text-base sm:text-xl font-mono font-bold text-slate-200 mt-0.5 leading-tight">' + formatTRY(t.grandCost) + '</div>' +
+            '<div class="text-[10px] text-slate-500 mt-0.5">Ağırlıklı Ort.</div>' +
+          '</div>' +
+          '<div class="glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4">' +
+            '<div class="text-[10px] sm:text-[11px] font-mono text-slate-400">FİYAT K/Z</div>' +
+            '<div class="text-base sm:text-xl font-mono font-bold mt-0.5 leading-tight ' + (t.grandPricePnL >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (t.grandPricePnL >= 0 ? '+' : '') + formatTRY(t.grandPricePnL) + '</div>' +
+            '<div class="text-[10px] text-slate-500 mt-0.5">Değer − Maliyet</div>' +
+          '</div>' +
+          '<div class="glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4">' +
+            '<div class="text-[10px] sm:text-[11px] font-mono text-slate-400">TOPLAM TEMETTÜ</div>' +
+            '<div class="text-base sm:text-xl font-mono font-bold text-amber-300 mt-0.5 leading-tight">' + formatTRY(t.stockDividendsSum) + '</div>' +
+            '<div class="text-[10px] text-slate-500 mt-0.5">Net Tahsilat</div>' +
+          '</div>' +
+          '<div class="glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4 gold-border border col-span-2 lg:col-span-1">' +
+            '<div class="text-[10px] sm:text-[11px] font-mono text-amber-300">TEMETTÜ DAHİL GETİRİ</div>' +
+            '<div class="text-base sm:text-xl font-mono font-bold mt-0.5 leading-tight ' + (t.grandTotalReturn >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (t.grandTotalReturn >= 0 ? '+' : '') + formatTRY(t.grandTotalReturn) + '</div>' +
+            '<div class="text-[10px] sm:text-[11px] font-mono ' + (t.grandReturnPct >= 0 ? 'text-emerald-300' : 'text-rose-300') + ' mt-0.5">(' + (t.grandReturnPct >= 0 ? '+' : '') + t.grandReturnPct.toFixed(2) + '%)</div>' +
+          '</div>';
+      }
+
+      const lotsBadge = document.getElementById('totalLotsBadge');
+      if (lotsBadge) lotsBadge.textContent = 'Lot: ' + formatLot(t.totalLotsSum);
+
+      const tbody = document.getElementById('positionsTableBody');
+      if (tbody) {
+        tbody.innerHTML = appState.positions.map(function (pos, idx) {
+          const m = getStockMetrics(pos);
+          const symAttr = escapeHTML(pos.symbol);
+          return (
+            '<tr class="hover:bg-slate-800/40 transition">' +
+              '<td class="py-2.5 px-2 sticky left-0 bg-slate-950/90">' +
+                '<button type="button" onclick="showStockDetailView(\'' + symAttr + '\')" class="flex items-center gap-2 text-left group">' +
+                  getStockEmblemSVG(pos.symbol) +
+                  '<div><div class="font-mono font-bold text-amber-300 group-hover:underline text-xs">' + escapeHTML(pos.symbol) + '</div>' +
+                  '<div class="text-[10px] text-slate-500">' + escapeHTML(pos.sector) + '</div></div>' +
+                '</button>' +
+              '</td>' +
+              '<td class="py-2 px-1.5"><input id="tebLots_' + idx + '" type="number" min="0" step="1" value="' + Number(pos.tebLots) + '" inputmode="numeric" class="w-[70px] rounded bg-slate-900 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></td>' +
+              '<td class="py-2 px-1.5"><input id="tebCost_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.tebAvgCost) + '" inputmode="decimal" class="w-[78px] rounded bg-slate-900 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></td>' +
+              '<td class="py-2 px-1.5"><input id="isLots_' + idx + '" type="number" min="0" step="1" value="' + Number(pos.isLots) + '" inputmode="numeric" class="w-[70px] rounded bg-slate-900 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></td>' +
+              '<td class="py-2 px-1.5"><input id="isCost_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.isAvgCost) + '" inputmode="decimal" class="w-[78px] rounded bg-slate-900 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></td>' +
+              '<td class="py-2.5 px-2 font-mono font-semibold text-sky-300 text-xs">' + formatTRY(m.weightedCost) + '</td>' +
+              '<td class="py-2 px-1.5"><input id="curPrice_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.currentPrice) + '" inputmode="decimal" class="w-[78px] rounded bg-slate-900 border border-slate-700 px-1.5 py-1.5 font-mono text-amber-200 text-xs" /></td>' +
+              '<td class="py-2.5 px-2 font-mono font-bold text-white text-xs">' + formatTRY(m.marketValue) + '</td>' +
+              '<td class="py-2.5 px-2 font-mono font-bold text-xs ' + (m.totalReturn >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (m.totalReturn >= 0 ? '+' : '') + formatTRY(m.totalReturn) + ' <span class="text-[9px] opacity-80">(' + (m.returnPct >= 0 ? '+' : '') + m.returnPct.toFixed(1) + '%)</span></td>' +
+              '<td class="py-2.5 px-2 text-right whitespace-nowrap">' +
+                '<button type="button" onclick="showStockDetailView(\'' + symAttr + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 font-semibold text-xs transition">Analiz</button> ' +
+                '<button type="button" onclick="deletePosition(\'' + symAttr + '\')" class="px-2 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900 text-rose-300 transition"><i class="fa-solid fa-trash"></i></button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      const cards = document.getElementById('positionsCards');
+      if (cards) {
+        cards.innerHTML = appState.positions.map(function (pos, idx) {
+          const m = getStockMetrics(pos);
+          const symAttr = escapeHTML(pos.symbol);
+          return (
+            '<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<button type="button" onclick="showStockDetailView(\'' + symAttr + '\')" class="flex items-center gap-2.5 text-left">' +
+                  getStockEmblemSVG(pos.symbol) +
+                  '<div><div class="font-mono font-bold text-amber-300">' + escapeHTML(pos.symbol) + '</div>' +
+                  '<div class="text-[11px] text-slate-500">' + escapeHTML(pos.sector) + '</div></div>' +
+                '</button>' +
+                '<div class="text-right">' +
+                  '<div class="font-mono font-bold text-sm ' + (m.totalReturn >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (m.totalReturn >= 0 ? '+' : '') + formatCompact(m.totalReturn) + '</div>' +
+                  '<div class="text-[10px] font-mono text-slate-500">' + (m.returnPct >= 0 ? '+' : '') + m.returnPct.toFixed(1) + '%</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2 text-xs">' +
+                '<div><label class="text-[10px] text-slate-500">TEB Lot</label><input id="m_tebLots_' + idx + '" type="number" min="0" step="1" value="' + Number(pos.tebLots) + '" inputmode="numeric" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 font-mono text-white" /></div>' +
+                '<div><label class="text-[10px] text-slate-500">TEB Maliyet</label><input id="m_tebCost_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.tebAvgCost) + '" inputmode="decimal" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 font-mono text-white" /></div>' +
+                '<div><label class="text-[10px] text-slate-500">İş Lot</label><input id="m_isLots_' + idx + '" type="number" min="0" step="1" value="' + Number(pos.isLots) + '" inputmode="numeric" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 font-mono text-white" /></div>' +
+                '<div><label class="text-[10px] text-slate-500">İş Maliyet</label><input id="m_isCost_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.isAvgCost) + '" inputmode="decimal" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 font-mono text-white" /></div>' +
+                '<div><label class="text-[10px] text-slate-500">Güncel Fiyat</label><input id="m_curPrice_' + idx + '" type="number" min="0" step="0.01" value="' + Number(pos.currentPrice) + '" inputmode="decimal" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 font-mono text-amber-200" /></div>' +
+                '<div class="flex flex-col justify-end"><div class="text-[10px] text-slate-500">Piyasa Değeri</div><div class="font-mono font-bold text-white text-sm">' + formatTRY(m.marketValue) + '</div></div>' +
+              '</div>' +
+              '<div class="flex gap-2">' +
+                '<button type="button" onclick="showStockDetailView(\'' + symAttr + '\')" class="flex-1 touch-btn py-2.5 rounded-xl bg-slate-800 text-amber-300 font-semibold text-xs border border-slate-700">Detay Analiz</button>' +
+                '<button type="button" onclick="deletePosition(\'' + symAttr + '\')" class="touch-btn px-3 py-2.5 rounded-xl bg-rose-950/50 text-rose-300 border border-rose-500/30"><i class="fa-solid fa-trash"></i></button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      renderGoldModule();
+      drawPortfolioOverviewChart();
+    }
+
+    function saveAllManualPositions() {
+      const isMobile = window.innerWidth < 1024;
+      for (let i = 0; i < appState.positions.length; i++) {
+        const pos = appState.positions[i];
+        const prefix = isMobile ? 'm_' : '';
+        const tebLotsEl = document.getElementById(prefix + 'tebLots_' + i);
+        const tebCostEl = document.getElementById(prefix + 'tebCost_' + i);
+        const isLotsEl = document.getElementById(prefix + 'isLots_' + i);
+        const isCostEl = document.getElementById(prefix + 'isCost_' + i);
+        const curPriceEl = document.getElementById(prefix + 'curPrice_' + i);
+        if (tebLotsEl) pos.tebLots = Math.max(0, Number(tebLotsEl.value) || 0);
+        if (tebCostEl) pos.tebAvgCost = Math.max(0, Number(tebCostEl.value) || 0);
+        if (isLotsEl) pos.isLots = Math.max(0, Number(isLotsEl.value) || 0);
+        if (isCostEl) pos.isAvgCost = Math.max(0, Number(isCostEl.value) || 0);
+        if (curPriceEl) pos.currentPrice = Math.max(0, Number(curPriceEl.value) || 0);
+      }
+      saveState();
+      renderPortfolioView();
+      showToast('Tüm pozisyonlar kaydedildi.', 'success');
+    }
+
+    function addNewPosition() {
+      const symRaw = document.getElementById('newSymbol').value.trim().toUpperCase();
+      const sectorRaw = document.getElementById('newSector').value.trim() || 'Genel';
+      const tebLots = Math.max(0, Number(document.getElementById('newTebLots').value) || 0);
+      const tebCost = Math.max(0, Number(document.getElementById('newTebCost').value) || 0);
+      const isLots = Math.max(0, Number(document.getElementById('newIsLots').value) || 0);
+      const isCost = Math.max(0, Number(document.getElementById('newIsCost').value) || 0);
+      const curPrice = Math.max(0, Number(document.getElementById('newCurrentPrice').value) || 0);
+
+      if (!symRaw) { showToast('Geçerli bir sembol girin.', 'error'); return; }
+
+      const existing = appState.positions.find(function (p) { return p.symbol === symRaw; });
+      if (existing) {
+        existing.tebLots = tebLots; existing.tebAvgCost = tebCost;
+        existing.isLots = isLots; existing.isAvgCost = isCost;
+        existing.currentPrice = curPrice; existing.sector = sectorRaw;
+      } else {
+        const makeMonths = function () {
+          const obj = {};
+          for (let m = 1; m <= 12; m++) obj[m] = { tebLots: 0, isLots: 0 };
+          return obj;
+        };
+        appState.positions.push({
+          symbol: symRaw, name: symRaw + ' A.Ş.', sector: sectorRaw,
+          tebLots, tebAvgCost: tebCost, isLots, isAvgCost: isCost, currentPrice: curPrice,
+          quartersByYear: {},
+          purchasesByYear: { 2026: makeMonths(), 2027: makeMonths(), 2028: makeMonths() },
+          dividends: []
+        });
+      }
+      document.getElementById('newSymbol').value = '';
+      document.getElementById('newSector').value = '';
+      saveState();
+      renderPortfolioView();
+      showToast(symRaw + ' eklendi/güncellendi.', 'success');
+    }
+
+    function deletePosition(symbol) {
+      if (appState.positions.length <= 1) {
+        showToast('Portföyde en az bir hisse kalmalıdır.', 'error');
+        return;
+      }
+      appState.positions = appState.positions.filter(function (p) { return p.symbol !== symbol; });
+      saveState();
+      renderPortfolioView();
+      showToast(symbol + ' silindi.', 'info');
+    }
+
+    function renderGoldModule() {
+      const emblemBox = document.getElementById('goldEmblemContainer');
+      if (emblemBox) emblemBox.innerHTML = getStockEmblemSVG('ALTIN.S1');
+      const g = appState.gold;
+      const gCost = (Number(g.lots) || 0) * (Number(g.avgCost) || 0);
+      const gVal = (Number(g.lots) || 0) * (Number(g.currentPrice) || 0);
+      const gPnL = gVal - gCost;
+      const grid = document.getElementById('goldSummaryGrid');
+      if (!grid) return;
+      grid.innerHTML =
+        '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">' +
+          '<label class="block text-[10px] font-mono text-slate-400 mb-1">SERTİFİKA LOT</label>' +
+          '<input id="goldLotsInput" type="number" min="0" step="1" value="' + Number(g.lots) + '" inputmode="numeric" class="w-full rounded bg-slate-950 border border-slate-700 px-2.5 py-2 font-mono text-white" />' +
+        '</div>' +
+        '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">' +
+          '<label class="block text-[10px] font-mono text-slate-400 mb-1">ORT. MALİYET</label>' +
+          '<input id="goldAvgCostInput" type="number" min="0" step="0.01" value="' + Number(g.avgCost) + '" inputmode="decimal" class="w-full rounded bg-slate-950 border border-slate-700 px-2.5 py-2 font-mono text-white" />' +
+        '</div>' +
+        '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">' +
+          '<label class="block text-[10px] font-mono text-slate-400 mb-1">GÜNCEL FİYAT</label>' +
+          '<input id="goldPriceInput" type="number" min="0" step="0.01" value="' + Number(g.currentPrice) + '" inputmode="decimal" class="w-full rounded bg-slate-950 border border-slate-700 px-2.5 py-2 font-mono text-amber-300" />' +
+        '</div>' +
+        '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">' +
+          '<div class="text-[10px] font-mono text-slate-400 mb-1">PİYASA DEĞERİ</div>' +
+          '<div class="font-mono font-bold text-white text-sm mt-1">' + formatTRY(gVal) + '</div>' +
+        '</div>' +
+        '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3">' +
+          '<div class="text-[10px] font-mono text-slate-400 mb-1">NET K/Z</div>' +
+          '<div class="font-mono font-bold text-sm mt-1 ' + (gPnL >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (gPnL >= 0 ? '+' : '') + formatTRY(gPnL) + '</div>' +
+        '</div>';
+    }
+
+    function saveGoldPosition() {
+      appState.gold.lots = Math.max(0, Number(document.getElementById('goldLotsInput').value) || 0);
+      appState.gold.avgCost = Math.max(0, Number(document.getElementById('goldAvgCostInput').value) || 0);
+      appState.gold.currentPrice = Math.max(0, Number(document.getElementById('goldPriceInput').value) || 0);
+      saveState();
+      renderPortfolioView();
+      showToast('ALTIN.S1 kaydedildi.', 'success');
+    }
+
+    function drawPortfolioOverviewChart() {
+      const canvas = document.getElementById('portfolioOverviewChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const parent = canvas.parentElement;
+      const width = Math.max(240, parent.clientWidth || 500);
+      const height = Math.max(180, parent.clientHeight || 220);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const items = appState.positions.map(function (p) {
+        const m = getStockMetrics(p);
+        return { label: p.symbol, value: m.marketValue };
+      });
+      const goldVal = (Number(appState.gold.lots) || 0) * (Number(appState.gold.currentPrice) || 0);
+      if (goldVal > 0) items.push({ label: 'ALTIN', value: goldVal });
+
+      if (items.length === 0) return;
+      const maxVal = Math.max.apply(null, items.map(function (x) { return x.value; }).concat([1]));
+      const padLeft = 8, padRight = 8, padTop = 22, padBottom = 36;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const stepW = plotW / items.length;
+      const barW = Math.min(42, Math.max(14, stepW * 0.55));
+
+      items.forEach(function (it, idx) {
+        const ratio = Math.max(0, it.value / maxVal);
+        const bh = Math.max(2, ratio * plotH);
+        const bx = padLeft + idx * stepW + (stepW - barW) / 2;
+        const by = padTop + (plotH - bh);
+
+        const grad = ctx.createLinearGradient(0, by, 0, by + bh);
+        if (idx % 2 === 0) {
+          grad.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+          grad.addColorStop(1, 'rgba(251, 191, 36, 0.45)');
+        } else {
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.9)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.4)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, barW, bh, [5, 5, 0, 0]);
+        else ctx.rect(bx, by, barW, bh);
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        const shortVal = it.value >= 1e6 ? (it.value / 1e6).toFixed(1) + 'M' : (it.value >= 1e3 ? (it.value / 1e3).toFixed(0) + 'K' : it.value.toFixed(0));
+        ctx.fillText(shortVal, bx + barW / 2, by - 6);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.fillText(it.label, bx + barW / 2, height - 14);
+      });
+    }
+
+    function runProjection() {
+      const annualAdd = Math.max(0, Number(document.getElementById('projAnnualAdd').value) || 0);
+      const nominalReturn = Math.max(0, Number(document.getElementById('projAnnualReturn').value) || 0) / 100;
+      const inflation = Math.max(0, Number(document.getElementById('projInflation').value) || 0) / 100;
+      const years = Math.max(1, Number(document.getElementById('projYears').value) || 10);
+      const start = lastGrandMarket || getGrandTotals().grandMarketValue;
+
+      const realReturn = (1 + nominalReturn) / (1 + inflation) - 1;
+      let nominalValue = start;
+      let realValue = start;
+      for (let y = 0; y < years; y++) {
+        nominalValue = (nominalValue + annualAdd) * (1 + nominalReturn);
+        realValue = (realValue + annualAdd) * (1 + realReturn);
+      }
+
+      const totalContributed = start + (annualAdd * years);
+      const nominalGain = nominalValue - totalContributed;
+      const realGain = realValue - totalContributed;
+      const realReturnPct = (realReturn * 100).toFixed(2);
+      const realReturnSign = realReturn >= 0 ? '+' : '';
+
+      const box = document.getElementById('projectionResult');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML =
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
+          '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-[10px] font-mono text-slate-400">BAŞLANGIÇ</div><div class="font-mono font-bold text-white text-sm mt-0.5">' + formatTRY(start) + '</div></div>' +
+          '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-[10px] font-mono text-slate-400">TOPLAM KATKI</div><div class="font-mono font-bold text-slate-200 text-sm mt-0.5">' + formatTRY(totalContributed) + '</div><div class="text-[10px] text-slate-500 mt-0.5">Başlangıç + ' + years + '×yıllık</div></div>' +
+          '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-[10px] font-mono text-slate-400">NOMİNAL GETİRİ</div><div class="font-mono font-bold text-sky-300 text-sm mt-0.5">%' + (nominalReturn * 100).toFixed(1) + '</div></div>' +
+          '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3"><div class="text-[10px] font-mono text-slate-400">REEL GETİRİ</div><div class="font-mono font-bold text-sm mt-0.5 ' + (realReturn >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + realReturnSign + '%' + realReturnPct + '</div><div class="text-[10px] text-slate-500 mt-0.5">Enflasyon arındırılmış</div></div>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+          '<div class="rounded-xl bg-slate-900/80 border border-sky-500/30 p-3.5 space-y-1.5"><div class="text-[11px] font-mono font-bold text-sky-300 flex items-center gap-1.5"><i class="fa-solid fa-coins"></i> NOMİNAL SONUÇ (' + years + ' yıl)</div><div class="font-mono font-bold text-white text-base">' + formatTRY(nominalValue) + '</div><div class="text-[11px] font-mono ' + (nominalGain >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">Kazanç: ' + (nominalGain >= 0 ? '+' : '') + formatTRY(nominalGain) + '</div></div>' +
+          '<div class="rounded-xl bg-slate-900/80 border ' + (realReturn >= 0 ? 'border-emerald-500/30' : 'border-rose-500/30') + ' p-3.5 space-y-1.5"><div class="text-[11px] font-mono font-bold ' + (realReturn >= 0 ? 'text-emerald-300' : 'text-rose-300') + ' flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced"></i> REEL SONUÇ — Alım Gücü</div><div class="font-mono font-bold text-white text-base">' + formatTRY(realValue) + '</div><div class="text-[11px] font-mono ' + (realGain >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">Reel fark: ' + (realGain >= 0 ? '+' : '') + formatTRY(realGain) + '</div></div>' +
+        '</div>';
+    }
+
+    function getActivePosition() {
+      return appState.positions.find(function (p) { return p.symbol === activeStockSymbol; }) || appState.positions[0];
+    }
+
+    function changeAnalysisYear(yr) { activeAnalysisYear = String(yr); renderStockDetailView(); }
+    function selectPurchaseYear(yr) { activePurchaseYear = Number(yr); renderMonthlyPurchasesAndDividends(getActivePosition()); }
+
+    function parseTrNumber(str) {
+      if (str === null || str === undefined) return null;
+      let cleaned = String(str).trim();
+      if (!cleaned || cleaned === '-' || cleaned === '—') return null;
+      const isParenNeg = /^\(.*\)$/.test(cleaned);
+      cleaned = cleaned.replace(/[()₺TL\s]/g, '');
+      if (!cleaned) return null;
+      if (cleaned.indexOf('.') !== -1 && cleaned.indexOf(',') !== -1) cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+      else if (cleaned.indexOf('.') !== -1) {
+        const parts = cleaned.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) cleaned = cleaned.replace(/\./g, '');
+      } else if (cleaned.indexOf(',') !== -1) cleaned = cleaned.replace(',', '.');
+      const num = Number(cleaned);
+      if (isNaN(num)) return null;
+      return isParenNeg ? -Math.abs(num) : num;
+    }
+
+    function parseAndSaveSmartPaste() {
+      const pos = getActivePosition();
+      const rawText = document.getElementById('isYatirimPasteArea').value || '';
+      const periods = [
+        (document.getElementById('colPeriod1').value || '').trim(),
+        (document.getElementById('colPeriod2').value || '').trim(),
+        (document.getElementById('colPeriod3').value || '').trim(),
+        (document.getElementById('colPeriod4').value || '').trim()
+      ];
+      const lines = rawText.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (lines.length === 0) { showToast('Önce tabloyu yapıştırın.', 'error'); return; }
+
+      const fieldPatterns = [
+        { key: 'currentAssets', regex: /^dönen varlıklar\b/i },
+        { key: 'cashAndEquivalents', regex: /^nakit ve nakit benzerleri\b/i },
+        { key: 'tradeReceivables', regex: /^ticari alacaklar\b/i },
+        { key: 'inventories', regex: /^stoklar\b/i },
+        { key: 'shortTermLiabilities', regex: /^kısa vadeli yükümlülükler\b/i },
+        { key: 'financialDebt', regex: /^finansal borçlar\b/i },
+        { key: 'longTermLiabilities', regex: /^uzun vadeli yükümlülükler\b/i },
+        { key: 'equity', regex: /^(özkaynaklar|ana ortaklığa ait özkaynaklar)\b/i },
+        { key: 'totalResources', regex: /^toplam kaynaklar\b/i },
+        { key: 'revenue', regex: /^(satış gelirleri|hasılat)\b/i },
+        { key: 'grossProfit', regex: /^brüt kâr\s*\(?zararı?\)?/i },
+        { key: 'operatingProfit', regex: /^esas faaliyet kârı\s*\(?zararı?\)?/i },
+        { key: 'netProfit', regex: /^(dönem kârı\s*\(?zararı?\)?|sürdürülen faaliyetler dönem kârı)/i }
+      ];
+
+      if (!pos.quartersByYear) pos.quartersByYear = {};
+      if (!pos.quartersByYear[activeAnalysisYear]) pos.quartersByYear[activeAnalysisYear] = {};
+
+      let matchedRows = 0;
+      lines.forEach(function (line) {
+        const matchedSpec = fieldPatterns.find(function (fp) { return fp.regex.test(line); });
+        if (!matchedSpec) return;
+        let colValues = [];
+        if (line.indexOf('\t') !== -1) {
+          const cells = line.split('\t').map(function (c) { return c.trim(); });
+          const dataCells = cells.length > 4 ? cells.slice(cells.length - 4) : cells.slice(1);
+          colValues = dataCells.map(function (cell) { return /^\d{4}\/\d{1,2}$/.test(cell) ? null : parseTrNumber(cell); });
+        } else {
+          const numberTokens = line.match(/\(?-?\d[\d.,]*\)?|(?<=\s)[—-](?=\s|$)/g) || [];
+          const parsedTokens = numberTokens.filter(function (tok) { return !/^\d{4}\/\d{1,2}$/.test(tok); }).map(function (tok) { return parseTrNumber(tok); });
+          if (parsedTokens.length === 0) return;
+          colValues = parsedTokens.slice(parsedTokens.length - Math.min(4, parsedTokens.length));
+        }
+        let rowHit = false;
+        colValues.forEach(function (val, idx) {
+          if (val === null || isNaN(val)) return;
+          const periodLabel = periods[idx];
+          if (!periodLabel) return;
+          const yrMatch = periodLabel.match(/^(\d{4})/);
+          const targetYear = yrMatch ? yrMatch[1] : activeAnalysisYear;
+          if (!pos.quartersByYear[targetYear]) pos.quartersByYear[targetYear] = {};
+          if (!pos.quartersByYear[targetYear][periodLabel]) pos.quartersByYear[targetYear][periodLabel] = {};
+          pos.quartersByYear[targetYear][periodLabel][matchedSpec.key] = val;
+          rowHit = true;
+        });
+        if (rowHit) matchedRows++;
+      });
+
+      if (matchedRows === 0) { showToast('Eşleşen kalem bulunamadı.', 'error'); return; }
+      saveState();
+      renderStockDetailView();
+      showToast(matchedRows + ' kalem ayrıştırıldı ve kaydedildi.', 'success');
+    }
+
+    function clearSmartPasteArea() {
+      const area = document.getElementById('isYatirimPasteArea');
+      if (area) area.value = '';
+    }
+
+    function getSoloFlowMetric(currQ, prevQ, key) {
+      if (!currQ) return null;
+      const currVal = (currQ[key] !== undefined && currQ[key] !== null) ? Number(currQ[key]) : null;
+      if (currVal === null || isNaN(currVal)) return null;
+      const periodStr = String(currQ.period || '');
+      const qMatch = periodStr.match(/\/(3|6|9|12)$/);
+      if (!qMatch) return currVal;
+      if (Number(qMatch[1]) === 3) return currVal;
+      if (!prevQ) return null;
+      const prevVal = (prevQ[key] !== undefined && prevQ[key] !== null) ? Number(prevQ[key]) : null;
+      if (prevVal === null || isNaN(prevVal)) return null;
+      return currVal - prevVal;
+    }
+
+    function buildExpertFinancialAnalysis(pos, year) {
+      const yearMap = (pos.quartersByYear && pos.quartersByYear[year]) ? pos.quartersByYear[year] : {};
+      const periods = Object.keys(yearMap).sort();
+      const avail = periods.map(function (p) { return Object.assign({ period: p }, yearMap[p]); });
+      if (avail.length === 0) {
+        return { score: 50, html: '<div class="text-slate-400 text-xs"><strong>' + escapeHTML(pos.symbol) + ' (' + escapeHTML(year) + '):</strong> Henüz çeyreklik bilanço verisi girilmemiş.</div>' };
+      }
+      const latestQ = avail[avail.length - 1];
+      const prevQ = avail.length >= 2 ? avail[avail.length - 2] : null;
+      let score = 50;
+      const curAssetsN = Number(latestQ.currentAssets) || null;
+      const stLiabN = Number(latestQ.shortTermLiabilities) || null;
+      if (curAssetsN && stLiabN && stLiabN > 0 && (curAssetsN / stLiabN) >= 1.5) score += 10;
+      const revN = getSoloFlowMetric(latestQ, prevQ, 'revenue');
+      const netPN = getSoloFlowMetric(latestQ, prevQ, 'netProfit');
+      if (netPN !== null && netPN > 0) score += 8;
+      return {
+        score: Math.max(0, Math.min(100, score)),
+        html: '<div class="text-slate-200 text-xs"><strong>' + escapeHTML(pos.symbol) + ' (' + escapeHTML(latestQ.period) + ')</strong> — Skor: <strong class="text-amber-300">' + score + '/100</strong>. Solo ciro: ' + formatTRY(revN) + ', Solo net kâr: ' + formatTRY(netPN) + '.</div>'
+      };
+    }
+
+    function renderQuarterlyComparisonTable(pos, year) {
+      const box = document.getElementById('quarterlyComparisonBox');
+      if (!box) return;
+      const yearMap = (pos.quartersByYear && pos.quartersByYear[year]) ? pos.quartersByYear[year] : {};
+      const periods = Object.keys(yearMap).sort();
+      if (periods.length === 0) { box.innerHTML = '<div class="text-xs text-slate-400 py-2">' + escapeHTML(year) + ' yılına ait kayıtlı çeyrek verisi yok.</div>'; return; }
+      const rows = [
+        { key: 'currentAssets', label: 'Dönen Varlıklar', solo: false },
+        { key: 'equity', label: 'Özkaynaklar', solo: false },
+        { key: 'revenue', label: 'Solo Çeyrek Satış', solo: true },
+        { key: 'netProfit', label: 'Solo Net Kâr', solo: true }
+      ];
+      let html = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs min-w-[480px]"><thead><tr class="border-b border-slate-800 text-slate-400 font-mono text-[10px]"><th class="py-2 px-2">Kalem</th>';
+      periods.forEach(function (p) { html += '<th class="py-2 px-2">' + escapeHTML(p) + '</th>'; });
+      html += '</tr></thead><tbody class="divide-y divide-slate-800/70">';
+      rows.forEach(function (r) {
+        html += '<tr><td class="py-2 px-2 font-medium text-slate-200 whitespace-nowrap">' + escapeHTML(r.label) + '</td>';
+        periods.forEach(function (p, idx) {
+          const currObj = Object.assign({ period: p }, yearMap[p]);
+          const prevObj = idx > 0 ? Object.assign({ period: periods[idx - 1] }, yearMap[periods[idx - 1]]) : null;
+          const val = r.solo ? getSoloFlowMetric(currObj, prevObj, r.key) : (currObj[r.key] !== undefined ? Number(currObj[r.key]) : null);
+          html += '<td class="py-2 px-2 font-mono text-slate-300">' + (val === null || isNaN(val) ? '—' : formatTRY(val)) + '</td>';
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+      box.innerHTML = html;
+    }
+
+    function renderMonthlyPurchasesAndDividends(pos) {
+      document.querySelectorAll('.pyear-btn').forEach(function (btn) {
+        const isAct = Number(btn.getAttribute('data-pyear')) === Number(activePurchaseYear);
+        btn.className = 'pyear-btn px-2.5 py-1.5 rounded-lg text-xs font-mono border cursor-pointer ' +
+          (isAct ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold' : 'bg-slate-900 text-slate-300 border-slate-700');
+      });
+
+      const grid = document.getElementById('monthlyPurchasesGrid');
+      if (grid) {
+        const yrData = (pos.purchasesByYear && pos.purchasesByYear[activePurchaseYear]) ? pos.purchasesByYear[activePurchaseYear] : {};
+        let yearTeb = 0, yearIs = 0;
+        grid.innerHTML = MONTHS_TR.map(function (mName, idx) {
+          const mNum = idx + 1;
+          const entry = yrData[mNum] || { tebLots: 0, isLots: 0 };
+          yearTeb += Number(entry.tebLots) || 0;
+          yearIs += Number(entry.isLots) || 0;
+          return (
+            '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 space-y-1.5">' +
+              '<div class="font-mono font-bold text-amber-300 text-[11px]">' + mName + '</div>' +
+              '<div class="grid grid-cols-2 gap-1.5">' +
+                '<div><span class="text-[10px] text-slate-500 block">TEB</span><input id="mp_teb_' + mNum + '" type="number" min="0" step="1" value="' + Number(entry.tebLots || 0) + '" class="w-full rounded bg-slate-950 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></div>' +
+                '<div><span class="text-[10px] text-slate-500 block">İş</span><input id="mp_is_' + mNum + '" type="number" min="0" step="1" value="' + Number(entry.isLots || 0) + '" class="w-full rounded bg-slate-950 border border-slate-700 px-1.5 py-1.5 font-mono text-white text-xs" /></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+        const sumEl = document.getElementById('yearPurchaseSummary');
+        if (sumEl) sumEl.textContent = activePurchaseYear + ' toplam: TEB ' + formatLot(yearTeb) + ' + İş ' + formatLot(yearIs) + ' = ' + formatLot(yearTeb + yearIs) + ' lot';
+      }
+
+      const divBox = document.getElementById('dividendListBox');
+      if (divBox) {
+        const list = Array.isArray(pos.dividends) ? pos.dividends : [];
+        divBox.innerHTML = list.length === 0 ? '<div class="text-slate-400 text-xs">Henüz temettü kaydı yok.</div>' : list.map(function (d) {
+          return '<div class="flex items-center justify-between rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2.5">' +
+            '<div><div class="font-mono text-slate-200 text-xs">' + escapeHTML(d.date) + '</div><div class="font-mono font-bold text-emerald-400">+' + formatTRY(d.amount) + '</div></div>' +
+            '<button type="button" onclick="deleteDividendRecord(\'' + escapeHTML(d.id) + '\')" class="text-rose-400 hover:text-rose-300 px-2 py-1"><i class="fa-solid fa-trash"></i></button></div>';
+        }).join('');
+      }
+    }
+
+    function saveMonthlyPurchasesForActiveYear() {
+      const pos = getActivePosition();
+      if (!pos.purchasesByYear) pos.purchasesByYear = {};
+      if (!pos.purchasesByYear[activePurchaseYear]) pos.purchasesByYear[activePurchaseYear] = {};
+      for (let m = 1; m <= 12; m++) {
+        pos.purchasesByYear[activePurchaseYear][m] = {
+          tebLots: Math.max(0, Number(document.getElementById('mp_teb_' + m).value) || 0),
+          isLots: Math.max(0, Number(document.getElementById('mp_is_' + m).value) || 0)
+        };
+      }
+      saveState();
+      renderMonthlyPurchasesAndDividends(pos);
+      showToast(pos.symbol + ' • ' + activePurchaseYear + ' aylık alımlar kaydedildi.', 'success');
+    }
+
+    function addDividendRecord() {
+      const pos = getActivePosition();
+      const dateVal = document.getElementById('dividendDateInput').value || '2026-05-01';
+      const amtVal = Number(document.getElementById('dividendAmountInput').value);
+      if (!amtVal || amtVal <= 0) { showToast('Pozitif temettü tutarı girin.', 'error'); return; }
+      if (!Array.isArray(pos.dividends)) pos.dividends = [];
+      pos.dividends.unshift({ id: 'div_' + Date.now(), date: dateVal, amount: amtVal });
+      document.getElementById('dividendAmountInput').value = '';
+      saveState();
+      renderStockDetailView();
+      showToast('Temettü kaydedildi.', 'success');
+    }
+
+    function deleteDividendRecord(id) {
+      const pos = getActivePosition();
+      pos.dividends = (pos.dividends || []).filter(function (d) { return d.id !== id; });
+      saveState();
+      renderStockDetailView();
+      showToast('Temettü silindi.', 'info');
+    }
+
+    function renderFinancialGlossaryBook() {
+      const box = document.getElementById('financialGlossaryBox');
+      if (!box) return;
+      box.innerHTML = '<div class="border-b border-slate-800 pb-3"><h2 class="text-sm sm:text-base font-bold text-amber-300"><i class="fa-solid fa-book-open mr-2"></i>LWH Finansal Terim Kitapçığı</h2></div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">' +
+          '<div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3"><div class="font-bold text-slate-100">Cari Oran</div><p class="text-slate-300">Dönen varlıklar / Kısa vadeli yükümlülükler.</p></div>' +
+          '<div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3"><div class="font-bold text-slate-100">Solo Çeyrek Akışı</div><p class="text-slate-300">Kümülatif değerlerden önceki çeyrek düşülerek gerçek dönemsel performans bulunur.</p></div>' +
+        '</div>';
+    }
+
+    function renderStockDetailView() {
+      const pos = getActivePosition();
+      if (!pos) return;
+      const yearSelect = document.getElementById('analysisYearSelect');
+      if (yearSelect) yearSelect.value = activeAnalysisYear;
+      const banner = document.getElementById('stockIdentityBanner');
+      if (banner) {
+        banner.innerHTML = '<div class="flex items-center gap-3">' + getStockEmblemSVG(pos.symbol) + '<div><h1 class="font-serif-title text-lg sm:text-2xl font-bold text-white">' + escapeHTML(pos.symbol) + '</h1><p class="text-[11px] sm:text-xs text-slate-400">' + escapeHTML(pos.name) + '</p></div></div>' +
+          '<div class="text-xs font-mono text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">Ağır. Ort. Maliyet: <strong class="text-sky-300">' + formatTRY(calculateWeightedAvgCost(pos)) + '</strong></div>';
+      }
+      const m = getStockMetrics(pos);
+      const metricsEl = document.getElementById('stockDetailMetrics');
+      if (metricsEl) {
+        metricsEl.innerHTML =
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">TOPLAM LOT</div><div class="font-mono font-bold text-white">' + formatLot(m.totalLots) + '</div></div>' +
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">ORT. MALİYET</div><div class="font-mono font-bold text-sky-300">' + formatTRY(m.weightedCost) + '</div></div>' +
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">GÜNCEL FİYAT</div><div class="font-mono font-bold text-amber-300">' + formatTRY(pos.currentPrice) + '</div></div>' +
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">PİYASA DEĞERİ</div><div class="font-mono font-bold text-white">' + formatTRY(m.marketValue) + '</div></div>' +
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">TEMETTÜ</div><div class="font-mono font-bold text-emerald-300">' + formatTRY(m.dividends) + '</div></div>' +
+          '<div class="glass-card rounded-xl p-2.5 sm:p-3"><div class="text-[9px] text-slate-400 font-mono">K/Z + TEMETTÜ</div><div class="font-mono font-bold ' + (m.totalReturn >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (m.totalReturn >= 0 ? '+' : '') + formatTRY(m.totalReturn) + '</div></div>';
+      }
+      const analysis = buildExpertFinancialAnalysis(pos, activeAnalysisYear);
+      document.getElementById('financialAnalysisBox').innerHTML = analysis.html;
+      renderQuarterlyComparisonTable(pos, activeAnalysisYear);
+      renderMonthlyPurchasesAndDividends(pos);
+      renderFinancialGlossaryBook();
+    }
+
+    function exportPortfolioJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'lions-way-holding-yedek.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON yedeği indirildi.', 'success');
+      } catch (err) { showToast('Dışa aktarım hatası: ' + err.message, 'error'); }
+    }
+
+    function importPortfolioJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          appState = validateAndNormalizeState(JSON.parse(e.target.result));
+          saveState();
+          renderCurrentView();
+          showToast('JSON yedeği yüklendi.', 'success');
+        } catch (err) { showToast('Geçersiz JSON: ' + err.message, 'error'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetDemoPortfolio() {
+      appState = createDefaultState();
+      saveState();
+      renderCurrentView();
+      showToast('Varsayılan portföy yüklendi.', 'info');
+    }
+
+    function runSelfTests() {
+      let passed = 0;
+      if (Math.abs(calculateWeightedAvgCost({ tebLots: 100, tebAvgCost: 50, isLots: 300, isAvgCost: 70 }) - 65) < 0.001) passed++;
+      if (getSoloFlowMetric({ period: '2026/9', revenue: 1500 }, { period: '2026/6', revenue: 900 }, 'revenue') === 600) passed++;
+      if (parseTrNumber('—') === null && parseTrNumber('22.034.025.190') === 22034025190) passed++;
+      const badge = document.getElementById('testResultBadge');
+      if (badge) badge.textContent = 'Test: ' + passed + '/3';
+      showToast('Motor testleri: ' + passed + '/3', 'success');
+    }
+
+    window.addEventListener('resize', function () {
+      if (!activeStockSymbol) drawPortfolioOverviewChart();
+    });
+
+    window.onload = function () {
+      loadState();
+      renderPortfolioView();
+
+      // PWA Service Worker kaydı
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(function () { console.log('LWH Service Worker aktif.'); })
+          .catch(function (err) { console.log('SW kayıt hatası:', err); });
+      }
+    };
+  </script>
+</body>
+</html>
